@@ -21,6 +21,7 @@ class MailTrace(models.Model):
     def write(self, values):
         """Ignore write from _postprocess_sent_message on selected ids"""
         to_ignore_ids = self.env.context.get("_ignore_write_trace_postprocess_ids")
+        records = self
         if to_ignore_ids:
-            self = self.browse(set(self.ids) - set(to_ignore_ids))
-        return super().write(values)
+            records = self.browse(set(self.ids) - set(to_ignore_ids))
+        return super(MailTrace, records).write(values)
