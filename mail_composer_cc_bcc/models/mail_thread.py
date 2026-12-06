@@ -74,8 +74,8 @@ class MailThread(models.AbstractModel):
             None, message_type, subtype_id, partners_cc_bcc.ids
         )
         partners_already_marked_as_recipient = [r.get("id", False) for r in rdata]
-        for _, value in recipients_cc_bcc.items():
-            for _, data in value.items():
+        for value in recipients_cc_bcc.values():
+            for data in value.values():
                 if (
                     not data.get("id")
                     or data.get("id") in partners_already_marked_as_recipient
@@ -123,6 +123,7 @@ class MailThread(models.AbstractModel):
         return [customer_data]
 
     def _notify_thread(self, message, msg_vals=False, **kwargs):
+        records = self
         if message.message_type == "notification":
-            self = self.with_context(skip_adding_cc_bcc=True)
-        return super()._notify_thread(message, msg_vals, **kwargs)
+            records = self.with_context(skip_adding_cc_bcc=True)
+        return super(MailThread, records)._notify_thread(message, msg_vals, **kwargs)

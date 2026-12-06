@@ -145,5 +145,6 @@ class MailComposeMessage(models.TransientModel):
             "partner_cc_ids": self.partner_cc_ids,
             "partner_bcc_ids": self.partner_bcc_ids,
         }
-        self = self.with_context(**context)
-        return super()._action_send_mail_comment(res_ids)
+        return super(
+            MailComposeMessage, self.with_context(**context)
+        )._action_send_mail_comment(res_ids)
