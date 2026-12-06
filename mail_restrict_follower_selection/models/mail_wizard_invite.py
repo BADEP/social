@@ -6,7 +6,7 @@
 from lxml import etree
 
 from odoo import api, models
-from odoo.osv import expression
+from odoo.fields import Domain
 from odoo.tools.safe_eval import safe_eval
 
 from ..utils import _id_get
@@ -30,7 +30,7 @@ class MailWizardInvite(models.TransientModel):
                 .get_param(parameter_name, default="[]"),
             )
         )
-        domain = expression.AND(
+        domain = Domain.AND(
             [safe_eval(parameter_domain), self._fields["partner_ids"].domain]
         )
         return domain
