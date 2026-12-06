@@ -1,11 +1,10 @@
-<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <!--
     Copyright 2022 Camptocamp SA (https://www.camptocamp.com).
     @author Iván Todorovich <ivan.todorovich@camptocamp.com>
     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 -->
 <odoo>
-
     <template id="mail_layout_custom">
         <table
             border="0"
@@ -36,10 +35,10 @@
                                         <tr>
                                             <td valign="middle">
                                                 <t
-                                                    t-esc="model_description or 'document'"
+                                                    t-out="model_description or 'document'"
                                                 />
                                                 <t
-                                                    t-esc="message.record_name and message.record_name.replace('/','-') or ''"
+                                                    t-out="message.record_name and message.record_name.replace('/','-') or ''"
                                                 />
                                             </td>
                                             <td valign="middle" align="right">
@@ -78,29 +77,30 @@
                                         style="background-color: red; border: medium none; clear: both; display: block; margin:4px 0px 32px 0px;"
                                     />
                                     <div style="color: #FF9999;">
-                                    <b t-esc="company.name" /><br />
-                                        <t t-esc="company.name" />
+                                        <b t-out="company.name" />
+                                        <br />
+                                        <t t-out="company.name" />
                                         <t t-if="company.phone">
                                             ::
-                                            <t t-esc="company.phone" />
+                                            <t t-out="company.phone" />
                                         </t>
                                         <t t-if="company.email">
                                             ::
                                             <a
-                                                t-att-href="'mailto:%s' % company.email"
-                                                style="text-decoration:none;color:red;"
-                                            >
-                                                <t t-esc="company.email" />
-                                            </a>
+                                            t-att-href="'mailto:%s' % company.email"
+                                            style="text-decoration:none;color:red;"
+                                        >
+                                            <t t-out="company.email" />
+                                        </a>
                                         </t>
                                         <t t-if="company.website">
                                             ::
                                             <a
-                                                t-att-href="'%s' % company.website"
-                                                style="text-decoration:none;color:red;"
-                                            >
-                                                <t t-esc="company.website" />
-                                            </a>
+                                            t-att-href="'%s' % company.website"
+                                            style="text-decoration:none;color:red;"
+                                        >
+                                            <t t-out="company.website" />
+                                        </a>
                                         </t>
                                     </div>
                                 </td>
@@ -111,5 +111,4 @@
             </tr>
         </table>
     </template>
-
 </odoo>
