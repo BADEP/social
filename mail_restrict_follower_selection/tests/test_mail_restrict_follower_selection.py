@@ -34,7 +34,7 @@ class TestMailRestrictFollowerSelection(TransactionCase):
         param.value = f"[('country_id', '!=', {country_id})]"
 
     def test_get_view(self):
-        result = self.env["mail.wizard.invite"].get_view(view_type="form")
+        result = self.env["mail.followers.edit"].get_view(view_type="form")
         for field in etree.fromstring(result["arch"]).xpath(
             '//field[@name="partner_ids"]'
         ):
@@ -76,21 +76,21 @@ class TestMailRestrictFollowerSelection(TransactionCase):
             self.partner, self.partner.message_follower_ids.mapped("partner_id")
         )
 
-    def test_message_add_suggested_recipient(self):
-        res = self.partner.with_context(
+    def _get_suggested_partner_ids(self, partner):
+        res = partner.with_context(
             test_restrict_follower=True
-        )._message_add_suggested_recipient({self.partner.id: []}, partner=self.partner)
-        self.assertEqual(res[self.partner.id][0][0], self.partner.id)
+        )._message_get_suggested_recipients(additional_partners=self.partner)
+        return [recipient["partner_id"] for recipient in res]
 
-        new_res = self.partner.with_context(
-            test_restrict_follower=True
-        )._message_add_suggested_recipient({self.partner.id: []})
-        self.assertFalse(new_res[self.partner.id][0][0])
+    def test_message_get_suggested_recipients(self):
+        self.assertIn(self.partner.id, self._get_suggested_partner_ids(self.partner))
+        self.partner.write({"category_id": False})
+        self.assertNotIn(self.partner.id, self._get_suggested_partner_ids(self.partner))
 
     def test_get_view_eval(self):
         """Check using safe_eval in field_view_get."""
         self._use_ref_in_domain()
-        result = self.env["mail.wizard.invite"].get_view(view_type="form")
+        result = self.env["mail.followers.edit"].get_view(view_type="form")
         for field in etree.fromstring(result["arch"]).xpath(
             '//field[@name="partner_ids"]'
         ):
@@ -98,17 +98,10 @@ class TestMailRestrictFollowerSelection(TransactionCase):
             self.assertTrue(domain.find("country_id") > 0)
             self.assertTrue(domain.find(str(self.switzerland.id)) > 0)
 
-    def test_message_add_suggested_recipient_eval(self):
+    def test_message_get_suggested_recipients_eval(self):
         """Check using safe_eval when adding recipients."""
         self._use_ref_in_domain()
-        partner = self.partner.with_context(test_restrict_follower=True)
-        res = partner._message_add_suggested_recipient(
-            {self.partner.id: []}, partner=self.partner
-        )
-        self.assertEqual(res[self.partner.id][0][0], self.partner.id)
+        self.assertIn(self.partner.id, self._get_suggested_partner_ids(self.partner))
         # Partner from Swizterland should be excluded
-        partner.country_id = self.switzerland
-        res = partner._message_add_suggested_recipient(
-            {self.partner.id: []}, partner=self.partner
-        )
-        self.assertFalse(res[self.partner.id])
+        self.partner.country_id = self.switzerland
+        self.assertNotIn(self.partner.id, self._get_suggested_partner_ids(self.partner))

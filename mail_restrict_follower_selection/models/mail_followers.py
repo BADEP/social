@@ -33,13 +33,13 @@ class MailFollowers(models.Model):
                 existing_policy=existing_policy,
             )
         domain = self.env[
-            "mail.wizard.invite"
+            "mail.followers.edit"
         ]._mail_restrict_follower_selection_get_domain(res_model=res_model)
         partners = self.env["res.partner"].search(
             [("id", "in", partner_ids)]
             + safe_eval(
                 str(domain),
-                locals_dict={"ref": lambda str_id: _id_get(self.env, str_id)},
+                context={"ref": lambda str_id: _id_get(self.env, str_id)},
             )
         )
         _res_ids = res_ids.copy() or [0]
@@ -54,5 +54,5 @@ class MailFollowers(models.Model):
 
         for res_id in _res_ids:
             if res_id not in new:
-                new.setdefault(res_id, list())
+                new.setdefault(res_id, [])
         return new, update
