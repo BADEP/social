@@ -1,6 +1,6 @@
-<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <odoo>
-    <record model="ir.ui.view" id="view_mail_form_inherit">
+    <record id="view_mail_form_inherit" model="ir.ui.view">
         <field name="name">email.mail.form.inherit</field>
         <field name="model">mail.mail</field>
         <field name="inherit_id" ref="mail.view_mail_form" />
